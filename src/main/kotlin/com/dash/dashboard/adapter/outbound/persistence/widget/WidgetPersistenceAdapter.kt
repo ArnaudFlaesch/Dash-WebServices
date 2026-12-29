@@ -1,7 +1,5 @@
 package com.dash.dashboard.adapter.outbound.persistence.widget
 
-import com.dash.dashboard.adapter.outbound.persistence.incident.IncidentRepository
-import com.dash.dashboard.adapter.outbound.persistence.incident.IncidentStreakRepository
 import com.dash.dashboard.adapter.outbound.persistence.tab.TabRepository
 import com.dash.dashboard.application.port.outbound.WidgetPersistencePort
 import com.dash.dashboard.domain.model.widget.Widget
@@ -12,8 +10,7 @@ import org.springframework.transaction.annotation.Transactional
 class WidgetPersistenceAdapter(
     private val widgetRepository: WidgetRepository,
     private val tabRepository: TabRepository,
-    private val incidentRepository: IncidentRepository,
-    private val incidentStreakRepository: IncidentStreakRepository
+    private val widgetLinkedDataCleaner: WidgetLinkedDataCleaner
 ) : WidgetPersistencePort {
     override fun getTabWidgets(tabId: Int): List<Widget> =
         widgetRepository.findByTabIdOrderByWidgetOrderAsc(tabId).map(WidgetEntity::toDomain)
@@ -55,7 +52,7 @@ class WidgetPersistenceAdapter(
     @Transactional
     override fun deleteWidget(widgetId: Int) =
         widgetId
-            .also { id -> deleteWidgetsData(listOf(id)) }
+            .also { id -> widgetLinkedDataCleaner.deleteWidgetsData(listOf(id)) }
             .let(widgetRepository::deleteById)
 
     @Transactional
@@ -63,7 +60,7 @@ class WidgetPersistenceAdapter(
         widgetRepository
             .findByTabIdOrderByWidgetOrderAsc(tabId)
             .map(WidgetEntity::id)
-            .let(::deleteWidgetsData)
+            .let(widgetLinkedDataCleaner::deleteWidgetsData)
         widgetRepository.deleteWidgetsByTabId(tabId)
     }
 
@@ -76,11 +73,4 @@ class WidgetPersistenceAdapter(
         widgetIds: Collection<Int>,
         userId: Int
     ): Collection<Int> = widgetRepository.findIdsByIdInAndTabUserId(widgetIds, userId)
-
-    /** Deletes the rows referencing the widgets (incident widget data), which would otherwise block their deletion. */
-    private fun deleteWidgetsData(widgetIds: Collection<Int>) =
-        widgetIds
-            .takeIf(Collection<Int>::isNotEmpty)
-            ?.also(incidentStreakRepository::deleteByWidgetIds)
-            ?.let(incidentRepository::deleteByWidgetIds)
 }

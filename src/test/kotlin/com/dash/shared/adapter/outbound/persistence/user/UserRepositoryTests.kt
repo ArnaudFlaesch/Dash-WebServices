@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
+import java.util.UUID
 import kotlin.test.assertNotNull
 
 @SpringBootTest
@@ -34,7 +35,7 @@ class UserRepositoryTests {
                 id = 0,
                 email = "test@email.com",
                 username = "testusername",
-                password = "testpassword",
+                password = UUID.randomUUID().toString(),
                 role = roleUser
             )
 
