@@ -5,10 +5,9 @@ ENV GRADLE_OPTS="-Xmx512m"
 WORKDIR /build-step
 
 # Download the Gradle distribution in its own layer, so it is cached until the wrapper changes
-COPY gradlew ./
+COPY --chmod=755 gradlew ./
 COPY gradle ./gradle
-RUN chmod +x gradlew \
-    && ./gradlew --no-daemon --version
+RUN ./gradlew --no-daemon --version
 
 COPY settings.gradle.kts build.gradle.kts gradle.properties ./
 COPY src ./src
@@ -18,11 +17,10 @@ FROM eclipse-temurin:25.0.5.1_2-jre-alpine-3.24@sha256:69c2a26e9894016e274c880fa
 
 WORKDIR /app
 
-RUN adduser --system --no-create-home dockeruser
-
 COPY --from=build /build-step/build/libs/dash-webservices-*.jar dash-webservices.jar
 
-USER dockeruser
+# Unprivileged user, numeric so the host can resolve it without an /etc/passwd entry
+USER 10001:10001
 EXPOSE 8080
 
 ENTRYPOINT ["java", "-jar", "dash-webservices.jar"]

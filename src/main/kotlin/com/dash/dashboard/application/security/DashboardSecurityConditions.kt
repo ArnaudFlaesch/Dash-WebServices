@@ -2,9 +2,13 @@ package com.dash.dashboard.application.security
 
 import com.dash.shared.application.security.SecurityConditions
 
-/** SpEL expressions for @PreAuthorize/@PostFilter. Ownership checks are implemented in OwnershipSecurityService. */
+/**
+ * SpEL expressions for @PreAuthorize/@PostFilter. Ownership checks are implemented in
+ * DashboardOwnershipSecurityService and WidgetDataOwnershipSecurityService.
+ */
 object DashboardSecurityConditions {
-    private const val OWNERSHIP = "@ownershipSecurityService"
+    private const val OWNERSHIP = "@dashboardOwnershipSecurityService"
+    private const val DATA_OWNERSHIP = "@widgetDataOwnershipSecurityService"
 
     const val IS_USER_ADMIN = SecurityConditions.IS_USER_ADMIN
 
@@ -19,14 +23,14 @@ object DashboardSecurityConditions {
     const val DOES_MINI_WIDGET_BELONG_TO_AUTHENTICATED_USER = "$OWNERSHIP.isMiniWidgetOwner(#widgetId)"
 
     // Incident widget
-    const val DOES_INCIDENT_BELONG_TO_AUTHENTICATED_USER = "$OWNERSHIP.isIncidentOwner(#incidentId)"
+    const val DOES_INCIDENT_BELONG_TO_AUTHENTICATED_USER = "$DATA_OWNERSHIP.isIncidentOwner(#incidentId)"
 
     // Twitter widget
-    const val DOES_FOLLOWED_USER_BELONG_TO_AUTHENTICATED_USER = "$OWNERSHIP.isFollowedUserOwner(#followedUserId)"
+    const val DOES_FOLLOWED_USER_BELONG_TO_AUTHENTICATED_USER = "$DATA_OWNERSHIP.isFollowedUserOwner(#followedUserId)"
 
     // Workout widget
     const val DOES_WORKOUT_SESSION_BELONG_TO_AUTHENTICATED_USER =
-        "$OWNERSHIP.isWorkoutSessionOwner(#workoutSessionId)"
+        "$DATA_OWNERSHIP.isWorkoutSessionOwner(#workoutSessionId)"
     const val DOES_WORKOUT_EXERCISE_BELONG_TO_AUTHENTICATED_USER =
-        "$DOES_WORKOUT_SESSION_BELONG_TO_AUTHENTICATED_USER and $OWNERSHIP.isWorkoutTypeOwner(#workoutTypeId)"
+        "$DOES_WORKOUT_SESSION_BELONG_TO_AUTHENTICATED_USER and $DATA_OWNERSHIP.isWorkoutTypeOwner(#workoutTypeId)"
 }
