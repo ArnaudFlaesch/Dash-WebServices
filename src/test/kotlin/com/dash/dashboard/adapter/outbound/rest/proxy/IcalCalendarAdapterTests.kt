@@ -83,6 +83,48 @@ class IcalCalendarAdapterTests {
     }
 
     @Test
+    fun shouldExpandRecurrenceDatesAndSkipRecurringEventsWithoutDates() {
+        mockCalendar(
+            """
+            BEGIN:VEVENT
+            DTSTART;VALUE=DATE:20260601
+            DTEND;VALUE=DATE:20260602
+            RDATE;VALUE=DATE:20260901
+            DTSTAMP:20220319T185542Z
+            END:VEVENT
+            """,
+            """
+            BEGIN:VEVENT
+            DTSTART;VALUE=DATE:20260101
+            RRULE:FREQ=MONTHLY
+            DTSTAMP:20220319T185542Z
+            UID:no-end@test
+            SUMMARY:No end date
+            END:VEVENT
+            """,
+            """
+            BEGIN:VEVENT
+            DTEND;VALUE=DATE:20260102
+            RRULE:FREQ=MONTHLY
+            DTSTAMP:20220319T185542Z
+            UID:no-start@test
+            SUMMARY:No start date
+            END:VEVENT
+            """
+        )
+
+        val events = icalCalendarAdapter.getCalendarEvents("https://calendar.test/rdate.ics")
+
+        assertEquals(
+            listOf(
+                CalendarEvent(LocalDate.of(2026, 6, 1), LocalDate.of(2026, 6, 2), ""),
+                CalendarEvent(LocalDate.of(2026, 9, 1), LocalDate.of(2026, 9, 2), "")
+            ),
+            events.sortedBy { it.startDate as LocalDate }
+        )
+    }
+
+    @Test
     fun shouldSkipExcludedAndReplacedOccurrencesOfRecurringEvents() {
         val paris = ZoneId.of("Europe/Paris")
         mockCalendar(

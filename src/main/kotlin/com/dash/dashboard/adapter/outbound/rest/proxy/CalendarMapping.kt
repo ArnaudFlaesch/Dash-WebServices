@@ -29,7 +29,8 @@ fun VEvent.toOccurrences(
     replacedStarts: List<Temporal>
 ): List<CalendarEvent> {
     // Same condition as for single events: an event without end date is not shown
-    if (getDateTimeStart<Temporal>() == null || getDateTimeEnd<Temporal>() == null) {
+    // (without start date, there is no occurrence)
+    if (getDateTimeEnd<Temporal>() == null) {
         return emptyList()
     }
     val description = summary?.value.orEmpty()
