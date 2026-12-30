@@ -1,6 +1,8 @@
 package com.dash.dashboard.adapter.outbound.rest.openweather
 
-import com.dash.dashboard.domain.model.weather.*
+import com.dash.dashboard.domain.model.weather.City
+import com.dash.dashboard.domain.model.weather.LatLng
+import com.dash.dashboard.domain.model.weather.WeatherCondition
 
 fun CityResponse.toDomain(): City =
     City(
