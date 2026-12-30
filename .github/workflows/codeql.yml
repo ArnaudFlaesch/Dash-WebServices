@@ -5,7 +5,7 @@ on:
     branches:
       - master
 
-permissions: {}
+permissions: { }
 
 jobs:
   analyze:
@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: [java-kotlin]
+        language: [ java-kotlin ]
 
     steps:
       - name: Checkout repository

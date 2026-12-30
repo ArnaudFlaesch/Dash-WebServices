@@ -36,15 +36,15 @@ trois contextes sous le package `com.dash` :
 
 Chaque contexte est organisé de la même façon :
 
-| Package                     | Contenu                                                               |
-|-----------------------------|-----------------------------------------------------------------------|
-| `domain`                    | Modèles métier immuables et règles métier en fonctions pures          |
-| `application.port.inbound`  | Cas d'utilisation (`*UseCase`), appelés par les adaptateurs entrants  |
-| `application.port.outbound` | Interfaces (`*Port`) des services dont l'application a besoin         |
-| `application.service`       | Implémentation des cas d'utilisation : droits d'accès, orchestration  |
-| `application.security`      | Expressions `@PreAuthorize` (rôle, propriété des ressources)          |
-| `adapter.inbound`           | Contrôleurs REST et écouteurs d'événements                            |
-| `adapter.outbound`          | Persistance JPA, clients HTTP des API externes, sécurité              |
+| Package                     | Contenu                                                              |
+|-----------------------------|----------------------------------------------------------------------|
+| `domain`                    | Modèles métier immuables et règles métier en fonctions pures         |
+| `application.port.inbound`  | Cas d'utilisation (`*UseCase`), appelés par les adaptateurs entrants |
+| `application.port.outbound` | Interfaces (`*Port`) des services dont l'application a besoin        |
+| `application.service`       | Implémentation des cas d'utilisation : droits d'accès, orchestration |
+| `application.security`      | Expressions `@PreAuthorize` (rôle, propriété des ressources)         |
+| `adapter.inbound`           | Contrôleurs REST et écouteurs d'événements                           |
+| `adapter.outbound`          | Persistance JPA, clients HTTP des API externes, sécurité             |
 
 Les dépendances vont toujours vers le domaine : les adaptateurs dépendent des
 ports, l'application ne dépend que des ports et du domaine, et le domaine ne
@@ -153,14 +153,14 @@ Les versions des dépendances et des plugins Gradle sont centralisées dans
 
 En production, les secrets suivants sont lus dans GCP Secret Manager :
 
-| Secret                                                     | Lien pour le récupérer                                                |
-|------------------------------------------------------------|-----------------------------------------------------------------------|
-| `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`   | Base de données PostgreSQL                                            |
-| `JWT_SECRET`                                               | Clé encodée en Base64 pour signer les tokens JWT                      |
-| `OPENWEATHERMAP_KEY`                                       | <https://home.openweathermap.org/api_keys>                            |
-| `STEAM_API_KEY`                                            | <https://steamcommunity.com/dev/apikey>                               |
-| `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET`                 | <https://www.strava.com/settings/api>                                 |
-| `AIRPARIF_API_TOKEN`                                       | <https://www.airparif.asso.fr/interface-de-programmation-applicative> |
+| Secret                                                   | Lien pour le récupérer                                                |
+|----------------------------------------------------------|-----------------------------------------------------------------------|
+| `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD` | Base de données PostgreSQL                                            |
+| `JWT_SECRET`                                             | Clé encodée en Base64 pour signer les tokens JWT                      |
+| `OPENWEATHERMAP_KEY`                                     | <https://home.openweathermap.org/api_keys>                            |
+| `STEAM_API_KEY`                                          | <https://steamcommunity.com/dev/apikey>                               |
+| `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET`               | <https://www.strava.com/settings/api>                                 |
+| `AIRPARIF_API_TOKEN`                                     | <https://www.airparif.asso.fr/interface-de-programmation-applicative> |
 
 ## Docker
 
