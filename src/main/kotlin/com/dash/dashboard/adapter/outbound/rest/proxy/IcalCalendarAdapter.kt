@@ -4,19 +4,53 @@ import com.dash.dashboard.application.port.outbound.CalendarPort
 import com.dash.dashboard.domain.model.calendar.CalendarEvent
 import net.fortuna.ical4j.data.CalendarBuilder
 import net.fortuna.ical4j.model.Component
+import net.fortuna.ical4j.model.Period
 import net.fortuna.ical4j.model.component.VEvent
 import java.io.StringReader
 import java.net.URI
+import java.time.Clock
+import java.time.LocalDate
+import java.time.temporal.Temporal
+import kotlin.jvm.optionals.getOrNull
 
 /** Reads the events of iCal calendars. */
 @org.springframework.stereotype.Component
 class IcalCalendarAdapter(
-    private val proxyClient: ProxyClient
+    private val proxyClient: ProxyClient,
+    private val clock: Clock
 ) : CalendarPort {
-    override fun getCalendarEvents(calendarUrl: String): List<CalendarEvent> =
-        proxyClient
-            .get(URI.create(calendarUrl), typeReference<String>())
-            .let { CalendarBuilder().build(StringReader(it)) }
-            .getComponents<VEvent>(Component.VEVENT)
-            .mapNotNull(VEvent::toCalendarEvent)
+    override fun getCalendarEvents(calendarUrl: String): List<CalendarEvent> {
+        val events =
+            proxyClient
+                .get(URI.create(calendarUrl), typeReference<String>())
+                .let { CalendarBuilder().build(StringReader(it)) }
+                .getComponents<VEvent>(Component.VEVENT)
+        val replacedStartsByUid = events.replacedOccurrenceStartsByUid()
+        val recurrencePeriod = recurrencePeriod()
+        return events.flatMap { event ->
+            if (event.isRecurring()) {
+                event.toOccurrences(recurrencePeriod, replacedStartsByUid[event.uid.getOrNull()?.value].orEmpty())
+            } else {
+                listOfNotNull(event.toCalendarEvent())
+            }
+        }
+    }
+
+    /** Recurring events can be endless: their occurrences are only computed around today. */
+    private fun recurrencePeriod(): Period<Temporal> {
+        val today = LocalDate.now(clock)
+        val start = today.minusYears(RECURRENCE_YEARS_BEFORE).atStartOfDay(clock.zone)
+        val end = today.plusYears(RECURRENCE_YEARS_AFTER).atStartOfDay(clock.zone)
+        return Period(start, end)
+    }
+
+    /** Starts of the occurrences replaced by a modified event (with a RECURRENCE-ID), by series. */
+    private fun List<VEvent>.replacedOccurrenceStartsByUid(): Map<String?, List<Temporal>> =
+        mapNotNull { event -> event.getRecurrenceId<Temporal>()?.let { event.uid.getOrNull()?.value to it.date } }
+            .groupBy({ it.first }, { it.second })
+
+    private companion object {
+        const val RECURRENCE_YEARS_BEFORE = 1L
+        const val RECURRENCE_YEARS_AFTER = 2L
+    }
 }
