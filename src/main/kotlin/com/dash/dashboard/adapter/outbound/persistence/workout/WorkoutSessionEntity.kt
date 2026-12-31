@@ -19,7 +19,7 @@ class WorkoutSessionEntity(
     var id: Int,
     @Column(name = "workoutDate")
     var workoutDate: LocalDate,
-    @ManyToOne(optional = true)
+    @ManyToOne(optional = true, fetch = FetchType.LAZY)
     @JoinColumn(name = "userId")
     var user: UserEntity
 )
