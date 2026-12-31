@@ -4,8 +4,8 @@ import com.dash.dashboard.domain.model.tab.Tab
 
 fun TabEntity.toDomain(): Tab =
     Tab(
-        this.id,
-        this.label,
-        this.tabOrder,
-        this.user.id
+        id = id,
+        label = label,
+        tabOrder = tabOrder,
+        userId = user.id
     )

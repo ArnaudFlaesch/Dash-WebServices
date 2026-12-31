@@ -95,6 +95,34 @@ class TabControllerTests {
     }
 
     @Test
+    fun shouldNotDeleteOwnTabWithoutAdminRole() {
+        val userJwtToken = IntegrationTestsUtils.authenticateUserRole(port).accessToken
+
+        val userTab =
+            Given {
+                port(port)
+                    .contentType(ContentType.JSON)
+                    .header(createAuthenticationHeader(userJwtToken))
+                    .body(CreateTabRequest("User tab"))
+            } When {
+                post("/tabs")
+            } Then {
+                statusCode(201)
+            } Extract {
+                `as`(Tab::class.java)
+            }
+
+        Given {
+            port(port)
+                .header(createAuthenticationHeader(userJwtToken))
+        } When {
+            delete("/tabs/${userTab.id}")
+        } Then {
+            statusCode(403)
+        }
+    }
+
+    @Test
     fun testAddUpdateDeleteTab() {
         val newTab = CreateTabRequest("LabelTest")
 

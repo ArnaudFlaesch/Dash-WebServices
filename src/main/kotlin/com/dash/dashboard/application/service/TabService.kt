@@ -39,10 +39,7 @@ class TabService(
     ): Tab = tabPersistencePort.updateTab(tabId, label, tabOrder)
 
     @Transactional
-    @PreAuthorize(
-        "${DashboardSecurityConditions.DOES_TAB_BELONG_TO_AUTHENTICATED_USER} and " +
-            DashboardSecurityConditions.IS_USER_ADMIN
-    )
+    @PreAuthorize(DashboardSecurityConditions.CAN_DELETE_TAB)
     override fun deleteTab(tabId: Int) =
         tabId
             .also(widgetPersistencePort::deleteTabWidgets)
