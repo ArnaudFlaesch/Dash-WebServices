@@ -8,6 +8,9 @@
   "assignees": [
     "ArnaudFlaesch"
   ],
+  "schedule": [
+    "on wednesday and friday at 2:00 pm"
+  ],
   "packageRules": [
     {
       "groupName": "kotlin",

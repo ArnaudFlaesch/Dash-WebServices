@@ -1,3 +1,5 @@
+# Lint, tests, coverage and Sonar analysis on every push to master and every pull request;
+# Docker image build and Snyk scans, then on master only: Swagger UI deployment to GitHub Pages and Cloud Run deployment
 name: Gradle CI
 
 on:
