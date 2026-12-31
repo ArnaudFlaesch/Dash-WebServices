@@ -15,6 +15,7 @@ import io.restassured.module.kotlin.extensions.When
 import io.restassured.parsing.Parser
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
@@ -22,6 +23,7 @@ import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.server.LocalServerPort
 import org.springframework.http.HttpStatus
 import java.time.OffsetDateTime
+import java.time.ZoneOffset
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -103,7 +105,9 @@ class IncidentWidgetControllerTests {
         assertEquals(1, streaks.size)
         assertNotNull(streaks[0].id)
         assertEquals(incidentConfig.id, streaks[0].incidentId)
-        assertEquals(OffsetDateTime.now().dayOfMonth, streaks[0].streakStartDate.dayOfMonth)
-        assertEquals(OffsetDateTime.now().dayOfMonth, streaks[0].streakEndDate.dayOfMonth)
+        // The streak dates are stored as DATE columns, in UTC: around midnight, today differs between UTC and local time
+        val today = setOf(OffsetDateTime.now().dayOfMonth, OffsetDateTime.now(ZoneOffset.UTC).dayOfMonth)
+        assertTrue(streaks[0].streakStartDate.dayOfMonth in today)
+        assertTrue(streaks[0].streakEndDate.dayOfMonth in today)
     }
 }
