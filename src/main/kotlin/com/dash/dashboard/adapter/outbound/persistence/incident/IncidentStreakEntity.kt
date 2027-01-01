@@ -1,7 +1,7 @@
 package com.dash.dashboard.adapter.outbound.persistence.incident
 
 import jakarta.persistence.*
-import java.time.OffsetDateTime
+import java.time.LocalDate
 
 @Entity
 @Table(name = "incident_streak")
@@ -16,8 +16,8 @@ class IncidentStreakEntity(
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "incident-streak-seq-gen")
     @Column(name = "id", unique = true, nullable = false)
     var id: Int,
-    @Column(name = "streak_start_date") var streakStartDate: OffsetDateTime,
-    @Column(name = "streak_end_date") var streakEndDate: OffsetDateTime,
+    @Column(name = "streak_start_date") var streakStartDate: LocalDate,
+    @Column(name = "streak_end_date") var streakEndDate: LocalDate,
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "incidentId")
     var incident: IncidentEntity

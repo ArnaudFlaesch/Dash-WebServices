@@ -11,11 +11,13 @@ import com.dash.dashboard.domain.model.widget.Widget
 import com.dash.shared.domain.model.NotificationType
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
 
 class DashboardDomainTests {
-    private val streakStart = OffsetDateTime.of(2026, 1, 1, 8, 0, 0, 0, ZoneOffset.UTC)
+    private val streakStart = LocalDate.of(2026, 1, 1)
+    private val today = LocalDate.of(2026, 3, 1)
     private val now = OffsetDateTime.of(2026, 3, 1, 8, 0, 0, 0, ZoneOffset.UTC)
 
     @Test
@@ -30,10 +32,10 @@ class DashboardDomainTests {
 
     @Test
     fun shouldEndStreakAndStartNewOne() {
-        val (endedStreak, restartedIncident) = Incident(12, streakStart, 3).endStreakAt(now)
+        val (endedStreak, restartedIncident) = Incident(12, streakStart, 3).endStreakAt(today)
 
-        assertEquals(IncidentStreak(0, streakStart, now, 12), endedStreak)
-        assertEquals(Incident(12, now, 3), restartedIncident)
+        assertEquals(IncidentStreak(0, streakStart, today, 12), endedStreak)
+        assertEquals(Incident(12, today, 3), restartedIncident)
     }
 
     @Test
