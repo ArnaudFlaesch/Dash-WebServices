@@ -12,7 +12,7 @@ fun ExpenseEntity.toDomain(): Expense =
         labelId = label.id
     )
 
-fun LabelEntity.toDomain(): Label = Label(this.id, this.label, this.user.id)
+fun LabelEntity.toDomain(): Label = Label(id = id, label = label, userId = user.id)
 
 fun TotalExpenseByMonthEntity.toDomain(): TotalExpenseByMonth =
     TotalExpenseByMonth(total = this.total, date = this.date)

@@ -25,7 +25,7 @@ en Kotlin avec Spring Boot et une base de données PostgreSQL.
   <https://arnaudflaesch.github.io/Dash-WebServices/>
 - Le backend est déployé sur Google Cloud Run à chaque push sur `master`.
 
-## Architecture
+## Organisation du code
 
 Le code suit une architecture hexagonale (ports et adaptateurs), découpée en
 trois contextes sous le package `com.dash` :
@@ -119,6 +119,8 @@ docker exec dash-db createdb -U postgres dash_test
 ./gradlew koverHtmlReport
 ```
 
+## Lint
+
 - Lint des fichiers sources
 
 ```bash
@@ -162,12 +164,24 @@ En production, les secrets suivants sont lus dans GCP Secret Manager :
 | `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET`               | <https://www.strava.com/settings/api>                                 |
 | `AIRPARIF_API_TOKEN`                                     | <https://www.airparif.asso.fr/interface-de-programmation-applicative> |
 
-## Docker
+## Intégration continue et déploiement
+
+Le workflow **.github/workflows/ci.yml** exécute le lint, les tests et
+l'analyse SonarCloud, puis construit et analyse l'image Docker :
+
+- à chaque commit d'une pull request, sans déployer l'application ;
+- à chaque push sur **master**, puis déploie l'application sur Google Cloud Run
+  et la documentation de l'API (Swagger UI) sur Github Pages.
+
+Le workflow **.github/workflows/codeql.yml** analyse le code Kotlin et les
+workflows Github Actions avec CodeQL.
+
+- Construction de l'image Docker
 
 ```bash
 docker build -t dash-webservices .
 ```
 
-### Coverage
+### Couverture de code
 
 ![Coverage](https://codecov.io/gh/ArnaudFlaesch/Dash-WebServices/branch/master/graphs/sunburst.svg)

@@ -52,7 +52,7 @@ class ExpenseEntity(
     var amount: Float,
     @Column(name = "expense_date")
     var expenseDate: LocalDate,
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "labelId")
     var label: LabelEntity
 )

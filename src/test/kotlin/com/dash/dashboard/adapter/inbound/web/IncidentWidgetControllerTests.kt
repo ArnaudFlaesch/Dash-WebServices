@@ -21,7 +21,7 @@ import org.junit.jupiter.api.TestInstance
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.server.LocalServerPort
 import org.springframework.http.HttpStatus
-import java.time.OffsetDateTime
+import java.time.LocalDate
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -103,7 +103,7 @@ class IncidentWidgetControllerTests {
         assertEquals(1, streaks.size)
         assertNotNull(streaks[0].id)
         assertEquals(incidentConfig.id, streaks[0].incidentId)
-        assertEquals(OffsetDateTime.now().dayOfMonth, streaks[0].streakStartDate.dayOfMonth)
-        assertEquals(OffsetDateTime.now().dayOfMonth, streaks[0].streakEndDate.dayOfMonth)
+        assertEquals(LocalDate.now(), streaks[0].streakStartDate)
+        assertEquals(LocalDate.now(), streaks[0].streakEndDate)
     }
 }

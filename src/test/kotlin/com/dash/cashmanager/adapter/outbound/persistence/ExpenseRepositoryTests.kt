@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDate
 
 @SpringBootTest
@@ -14,7 +15,9 @@ class ExpenseRepositoryTests {
     @Autowired
     private lateinit var expenseRepository: ExpenseRepository
 
+    // The label is loaded lazily, so it must be read in the transaction that loaded the expense
     @Test
+    @Transactional
     fun testExpenses() {
         val expenseList = expenseRepository.findAll()
         assertEquals(4, expenseList.size)

@@ -1,18 +1,18 @@
 package com.dash.dashboard.domain.model.incident
 
-import java.time.OffsetDateTime
+import java.time.LocalDate
 
 data class IncidentStreak(
     val id: Int,
-    val streakStartDate: OffsetDateTime,
-    val streakEndDate: OffsetDateTime,
+    val streakStartDate: LocalDate,
+    val streakEndDate: LocalDate,
     val incidentId: Int
 ) {
     companion object {
         /** A streak not saved yet. */
         fun new(
-            streakStartDate: OffsetDateTime,
-            streakEndDate: OffsetDateTime,
+            streakStartDate: LocalDate,
+            streakEndDate: LocalDate,
             incidentId: Int
         ): IncidentStreak = IncidentStreak(0, streakStartDate, streakEndDate, incidentId)
     }

@@ -11,17 +11,17 @@ import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import java.time.Clock
 import java.time.Instant
-import java.time.OffsetDateTime
+import java.time.LocalDate
 import java.time.ZoneOffset
 
 class IncidentWidgetServiceTest {
-    private val now = OffsetDateTime.of(2026, 3, 1, 8, 0, 0, 0, ZoneOffset.UTC)
-    private val streakStart = now.minusDays(30)
+    private val today = LocalDate.of(2026, 3, 1)
+    private val streakStart = today.minusDays(30)
     private val widgetId = 3
 
     private val incidentPersistencePort: IncidentPersistencePort = mock()
-    private val incidentWidgetService =
-        IncidentWidgetService(incidentPersistencePort, Clock.fixed(Instant.from(now), ZoneOffset.UTC))
+    private val clock = Clock.fixed(Instant.parse("2026-03-01T08:00:00Z"), ZoneOffset.UTC)
+    private val incidentWidgetService = IncidentWidgetService(incidentPersistencePort, clock)
 
     @Test
     fun shouldRecordEndedStreakAndStartNewOne() {
@@ -32,16 +32,16 @@ class IncidentWidgetServiceTest {
 
         val incident = incidentWidgetService.endStreak(widgetId)
 
-        verify(incidentPersistencePort).saveIncidentStreak(IncidentStreak(0, streakStart, now, 12))
-        assertEquals(Incident(12, now, widgetId), incident)
+        verify(incidentPersistencePort).saveIncidentStreak(IncidentStreak(0, streakStart, today, 12))
+        assertEquals(Incident(12, today, widgetId), incident)
     }
 
     @Test
-    fun shouldCreateIncidentStartingNowWhenWidgetHasNone() {
+    fun shouldCreateIncidentStartingTodayWhenWidgetHasNone() {
         whenever(
-            incidentPersistencePort.saveIncident(Incident(0, now, widgetId))
-        ).thenReturn(Incident(1, now, widgetId))
+            incidentPersistencePort.saveIncident(Incident(0, today, widgetId))
+        ).thenReturn(Incident(1, today, widgetId))
 
-        assertEquals(Incident(1, now, widgetId), incidentWidgetService.getIncidentConfigForWidget(widgetId))
+        assertEquals(Incident(1, today, widgetId), incidentWidgetService.getIncidentConfigForWidget(widgetId))
     }
 }

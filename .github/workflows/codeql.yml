@@ -1,15 +1,26 @@
+# CodeQL analysis of the Kotlin sources and of the GitHub Actions workflows:
+# on every push and pull request to master, and every Monday morning
 name: CodeQL
 
 on:
   push:
     branches:
       - master
+  pull_request:
+    branches:
+      - master
+  schedule:
+    - cron: '0 6 * * 1'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions: { }
 
 jobs:
   analyze:
-    name: Analyze
+    name: Analyze (${{ matrix.language }})
     runs-on: ubuntu-latest
     timeout-minutes: 360
     permissions:
@@ -20,7 +31,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: [ java-kotlin ]
+        include:
+          - language: actions
+            build-mode: none
+          - language: java-kotlin
+            build-mode: manual
 
     steps:
       - name: Checkout repository
@@ -30,8 +45,10 @@ jobs:
         uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
 
       - name: Set up JDK 25
+        if: matrix.build-mode == 'manual'
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
@@ -40,6 +57,7 @@ jobs:
 
       # CodeQL must observe a full, uncached compilation
       - name: Build sources
+        if: matrix.build-mode == 'manual'
         run: ./gradlew assemble --no-build-cache --no-configuration-cache
         env:
           GRADLE_OPTS: -Dorg.gradle.daemon=false -Dkotlin.incremental=false -Dorg.gradle.jvmargs="-Xmx4g -Xms512m -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=1024m"

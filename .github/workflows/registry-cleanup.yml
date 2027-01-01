@@ -1,3 +1,4 @@
+# Weekly (and manual) deletion of the old Docker images of the GitHub Container Registry, keeping the 5 most recent
 name: Registry cleanup
 
 on:

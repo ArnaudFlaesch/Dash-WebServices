@@ -67,8 +67,5 @@ import jakarta.persistence.*
 class WorkoutExerciseEntity(
     @EmbeddedId
     var workoutExerciseId: WorkoutExerciseEntityId,
-    var numberOfReps: Int = 0,
-    @ManyToOne
-    @JoinColumn(name = "workout_type_id", insertable = false, updatable = false)
-    var workoutType: WorkoutTypeEntity? = null
+    var numberOfReps: Int = 0
 )

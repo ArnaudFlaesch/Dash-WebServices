@@ -18,7 +18,7 @@ class FollowedUserEntity(
     var id: Int,
     @Column(name = "user_handle")
     var userHandle: String,
-    @ManyToOne(optional = true)
+    @ManyToOne(optional = true, fetch = FetchType.LAZY)
     @JoinColumn(name = "userId")
     var user: UserEntity
 )

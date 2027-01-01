@@ -27,9 +27,6 @@ class MiniWidgetService(
         updatedData: Any
     ): MiniWidget = miniWidgetPersistencePort.updateWidgetData(widgetId, updatedData)
 
-    @PreAuthorize(
-        "${DashboardSecurityConditions.DOES_MINI_WIDGET_BELONG_TO_AUTHENTICATED_USER} and " +
-            DashboardSecurityConditions.IS_USER_ADMIN
-    )
+    @PreAuthorize(DashboardSecurityConditions.CAN_DELETE_MINI_WIDGET)
     override fun deleteMiniWidget(widgetId: Int) = miniWidgetPersistencePort.deleteMiniWidget(widgetId)
 }

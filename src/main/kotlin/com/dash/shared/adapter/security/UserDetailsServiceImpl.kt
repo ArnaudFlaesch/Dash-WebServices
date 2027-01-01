@@ -15,6 +15,6 @@ class UserDetailsServiceImpl(
     override fun loadUserByUsername(username: String): UserDetails =
         userRepository
             .findByUsername(username)
-            .let { user -> user ?: throw UsernameNotFoundException("User Not Found with username: $username") }
-            .toUserDetails()
+            ?.toUserDetails()
+            ?: throw UsernameNotFoundException("User Not Found with username: $username")
 }

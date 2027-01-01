@@ -2,7 +2,7 @@ package com.dash.dashboard.adapter.outbound.persistence.incident
 
 import com.dash.dashboard.adapter.outbound.persistence.widget.WidgetEntity
 import jakarta.persistence.*
-import java.time.OffsetDateTime
+import java.time.LocalDate
 
 @Entity
 @Table(name = "incident")
@@ -17,7 +17,7 @@ class IncidentEntity(
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "incident-seq-gen")
     @Column(name = "id", unique = true, nullable = false)
     var id: Int,
-    @Column(name = "last_incident_date") var lastIncidentDate: OffsetDateTime,
+    @Column(name = "last_incident_date") var lastIncidentDate: LocalDate,
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "widgetId")
     var widget: WidgetEntity

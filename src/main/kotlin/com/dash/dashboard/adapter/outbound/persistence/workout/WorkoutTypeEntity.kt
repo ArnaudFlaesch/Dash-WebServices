@@ -18,7 +18,7 @@ class WorkoutTypeEntity(
     var id: Int,
     @Column(name = "name")
     var name: String,
-    @ManyToOne(optional = true)
+    @ManyToOne(optional = true, fetch = FetchType.LAZY)
     @JoinColumn(name = "userId")
     var user: UserEntity
 )

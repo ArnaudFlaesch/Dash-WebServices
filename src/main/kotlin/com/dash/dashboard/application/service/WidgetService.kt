@@ -35,9 +35,6 @@ class WidgetService(
     override fun updateWidgetsOrder(widgetList: List<Widget>): List<Widget> =
         widgetPersistencePort.updateWidgetsOrder(widgetList)
 
-    @PreAuthorize(
-        "${DashboardSecurityConditions.DOES_WIDGET_BELONG_TO_AUTHENTICATED_USER} and " +
-            DashboardSecurityConditions.IS_USER_ADMIN
-    )
+    @PreAuthorize(DashboardSecurityConditions.CAN_DELETE_WIDGET)
     override fun deleteWidget(widgetId: Int) = widgetPersistencePort.deleteWidget(widgetId)
 }
